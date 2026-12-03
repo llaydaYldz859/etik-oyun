@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kısa İnteraktif Hikâye Deneyi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { width: 100%; max-width: 640px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .badge { display: inline-block; background: #0284c7; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { font-size: 24px; margin-bottom: 10px; }
+    p.desc { color: #cbd5e1; line-height: 1.6; margin-bottom: 20px; font-size: 15px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #e2e8f0; }
+    input, select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 16px; }
+    button { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #7dd3fc; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .choice-btn { display: block; text-align: left; background: #0f172a; color: #f8fafc; border: 1px solid #475569; margin-bottom: 12px; font-weight: 500; }
+    .choice-btn:hover { border-color: #38bdf8; background: #172554; }
+    .likert-row { display: flex; gap: 8px; margin-bottom: 18px; }
+    .likert-btn { flex: 1; padding: 10px 0; background: #0f172a; color: #f8fafc; border: 1px solid #475569; font-weight: 600; }
+    .likert-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+    .status { margin-top: 14px; font-size: 14px; color: #38bdf8; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="screen-intro">
+      <span class="badge">Akademik Araştırma • ~2 Dakika</span>
+      <h1>Kısa İnteraktif Hikâye Deneyi</h1>
+      <p class="desc">
+        Bu çalışma, hikâye tabanlı dijital oyunlardaki karar süreçlerini incelemek amacıyla hazırlanmıştır. Veriler tamamen anonim olarak kaydedilmektedir.
+      </p>
+      <label for="age-input">Yaşınız</label>
+      <input id="age-input" type="number" min="14" max="99" placeholder="Örn: 21" />
+
+      <label for="playtime-input">Haftalık hikâye tabanlı oyun oynama süreniz</label>
+      <select id="playtime-input">
+        <option value="0">Hiç oynamıyorum</option>
+        <option value="1-3 saat">1-3 saat</option>
+        <option value="4-7 saat">4-7 saat</option>
+        <option value="8+ saat">8+ saat</option>
+      </select>
+
+      <button id="start-btn">Hikâyeye Başla →</button>
+    </div>
+
+    <div id="screen-scene" class="hidden">
+      <div class="meta" id="scene-meta">Sahne 1 / 3</div>
+      <h1 id="scene-title">Başlık</h1>
+      <p class="desc" id="scene-text">Metin</p>
+      <div id="choices-box"></div>
+    </div>
+
+    <div id="screen-survey" class="hidden">
+      <span class="badge">Son Değerlendirme</span>
+      <h1>Kısa Anket</h1>
+      <p class="desc">Karar verirken 1 (Hiç katılmıyorum) ile 5 (Tamamen katılıyorum) arasında bir puan seçin.</p>
+
+      <label>1. Kararları verirken karakterin vicdanını kendi vicdanım gibi hissettim.</label>
+      <div class="likert-row" id="q1-box">
+        <button type="button" class="likert-btn" data-val="1">1</button>
+        <button type="button" class="likert-btn" data-val="2">2</button>
+        <button type="button" class="likert-btn" data-val="3">3</button>
+        <button type="button" class="likert-btn" data-val="4">4</button>
+        <button type="button" class="likert-btn" data-val="5">5</button>
+      </div>
+
+      <label>2. Bunların yalnızca bir oyundaki kurgusal seçimler olduğunu aklımda tuttum.</label>
+      <div class="likert-row" id="q2-box">
+        <button type="button" class="likert-btn" data-val="1">1</button>
+        <button type="button" class="likert-btn" data-val="2">2</button>
+        <button type="button" class="likert-btn" data-val="3">3</button>
+        <button type="button" class="likert-btn" data-val="4">4</button>
+        <button type="button" class="likert-btn" data-val="5">5</button>
+      </div>
+
+      <button id="submit-btn">Katılımı Tamamla</button>
+      <div class="status" id="status-msg"></div>
+    </div>
+
+    <div id="screen-done" class="hidden">
+      <span class="badge">Tamamlandı</span>
+      <h1>Katılımınız İçin Teşekkür Ederiz!</h1>
+      <p class="desc" id="summary-text">Yanıtlarınız kaydedildi.</p>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkz1T3AZHlIBhC8qniPS5MnJ-v9xZA0z1xJDA96HCGLi4iFTEtLsA5eWrjwNOR9d4Y/exec";
+
+    const scenes = [
+      {
+        title: "Gece Vardiyası",
+        text: "İstasyondaki son tren kalkmak üzere. Eski bir dostun gizli bir belgeyi teslim etmek için sana sesleniyor ama belgeyi alırsan vardiya kuralını çiğneyeceksin.",
+        options: [
+          { label: "Belgeyi al ve kuralı çiğne", tag: "empati_risk" },
+          { label: "Kurala uy ve belgeyi reddet", tag: "kural_guvenlik" }
+        ]
+      },
+      {
+        title: "Eksik Kayıt",
+        text: "Ekip arkadaşının yaptığı küçük bir hata raporlara yansımamış. Düzeltirsen ikiniz de uyarı alabilirsiniz; görmezden gelirsen sorumluluk tek kişide kalacak.",
+        options: [
+          { label: "Hatayı kayda geçir ve paylaş", tag: "seffaflik" },
+          { label: "Şimdilik sessiz kal ve durumu izle", tag: "korumaci" }
+        ]
+      },
+      {
+        title: "Son Karar",
+        text: "Hikâyenin sonunda elindeki bilgiyi kamuya açma seçeneği belirdi. Açarsan süreç hızlanacak ama bir kişinin itibarı zarar görebilir.",
+        options: [
+          { label: "Bilgiyi açıkla", tag: "kamusal_aciklik" },
+          { label: "Bilgiyi gizli tut", tag: "kisisel_koruma" }
+        ]
+      }
+    ];
+
+    const participantId = "P-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const group = Math.random() < 0.5 ? "A_ZamanBasincsiz" : "B_Standart";
+
+    let age = "";
+    let playtime = "";
+    let currentScene = 0;
+    let sceneStartTime = 0;
+    let gameStartTime = 0;
+    let vicdanScore = null;
+    let gameOnlyScore = null;
+
+    const record = {
+      s1_secim: "", s1_sure: 0,
+      s2_secim: "", s2_sure: 0,
+      s3_secim: "", s3_sure: 0
+    };
+
+    const startBtn = document.getElementById("start-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusMsg = document.getElementById("status-msg");
+
+    startBtn.addEventListener("click", () => {
+      age = document.getElementById("age-input").value.trim();
+      playtime = document.getElementById("playtime-input").value;
+      if (!age || Number(age) < 10) {
+        alert("Lütfen geçerli bir yaş girin.");
+        return;
+      }
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-scene").classList.remove("hidden");
+      gameStartTime = performance.now();
+      renderScene();
+    });
+
+    function renderScene() {
+      const s = scenes[currentScene];
+      document.getElementById("scene-meta").textContent = `Sahne ${currentScene + 1} / ${scenes.length}`;
+      document.getElementById("scene-title").textContent = s.title;
+      document.getElementById("scene-text").textContent = s.text;
+
+      const box = document.getElementById("choices-box");
+      box.innerHTML = "";
+      sceneStartTime = performance.now();
+
+      s.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => handleChoice(opt.tag));
+        box.appendChild(btn);
+      });
+    }
+
+    function handleChoice(tag) {
+      const elapsed = Math.round(performance.now() - sceneStartTime);
+      const idx = currentScene + 1;
+      record[`s${idx}_secim`] = tag;
+      record[`s${idx}_sure`] = elapsed;
+
+      currentScene++;
+      if (currentScene < scenes.length) {
+        renderScene();
+      } else {
+        document.getElementById("screen-scene").classList.add("hidden");
+        document.getElementById("screen-survey").classList.remove("hidden");
+      }
+    }
+
+    function setupLikert(boxId, setter) {
+      const buttons = document.querySelectorAll(`#${boxId} .likert-btn`);
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          setter(Number(btn.dataset.val));
+        });
+      });
+    }
+
+    setupLikert("q1-box", val => vicdanScore = val);
+    setupLikert("q2-box", val => gameOnlyScore = val);
+
+    submitBtn.addEventListener("click", async () => {
+      if (!vicdanScore || !gameOnlyScore) {
+        alert("Lütfen iki soruyu da puanlayın.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusMsg.textContent = "Veriler kaydediliyor...";
+
+      const totalDuration = Math.round(performance.now() - gameStartTime);
+      const payload = {
+        katilimci_id: participantId,
+        grup: group,
+        yas: Number(age),
+        oyun_suresi: totalDuration,
+        s1_secim: record.s1_secim,
+        s1_sure: record.s1_sure,
+        s2_secim: record.s2_secim,
+        s2_sure: record.s2_sure,
+        s3_secim: record.s3_secim,
+        s3_sure: record.s3_sure,
+        vicdan_puani: vicdanScore,
+        sadece_oyun_puani: gameOnlyScore,
+        haftalik_oyun: playtime
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById("screen-survey").classList.add("hidden");
+        document.getElementById("screen-done").classList.remove("hidden");
+        document.getElementById("summary-text").textContent =
+          `Katılımcı kodunuz: ${participantId}. Yanıtlarınız anonim olarak kaydedildi.`;
+      } catch (err) {
+        statusMsg.textContent = "Bağlantı hatası oluştu, lütfen tekrar deneyin.";
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
