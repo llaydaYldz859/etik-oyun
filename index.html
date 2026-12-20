@@ -56,7 +56,7 @@
       <div class="topbar">
         <div class="meta" id="scene-meta">Sahne 1 / 3</div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <span class="mode-pill" id="mode-pill">Süresiz</span>
+          <span class="mode-pill" id="mode-pill">Grup B • Süresiz</span>
           <div class="timer hidden" id="timer-box">Kalan Süre: 30 sn</div>
         </div>
       </div>
@@ -70,7 +70,7 @@
       <h1>Kısa Anket</h1>
       <p class="desc">1 (Hiç katılmıyorum) ile 5 (Tamamen katılıyorum) arasında puanlayın.</p>
 
-      <label>1. Karar verirken pişmanlık hissettim.</label>
+      <label>1. Karar verirken vicdanımı kullandım.</label>
       <div class="likert-row" id="q1-box">
         <button type="button" class="likert-btn" data-val="1">1</button>
         <button type="button" class="likert-btn" data-val="2">2</button>
@@ -79,7 +79,7 @@
         <button type="button" class="likert-btn" data-val="5">5</button>
       </div>
 
-      <label>2. Bunların yalnızca bir oyundaki kurgusal seçimler olduğunu aklımda tuttum.</label>
+      <label>2. Bu testin/oyunun yalnızca kurgusal seçimler olduğunu kendime hatırlattım.</label>
       <div class="likert-row" id="q2-box">
         <button type="button" class="likert-btn" data-val="1">1</button>
         <button type="button" class="likert-btn" data-val="2">2</button>
@@ -139,12 +139,22 @@
       }
     ];
 
-    // Her katılımcıyı yarı yarıya süreli / süresiz dağıt (localStorage ile ardışık denge)
-    const lastGroup = localStorage.getItem("etik_oyun_last_group");
-    const group = lastGroup === "B_ZamanBaskili_30sn" ? "A_ZamanBasincsiz" : "B_ZamanBaskili_30sn";
-    localStorage.setItem("etik_oyun_last_group", group);
-    const isTimed = group === "B_ZamanBaskili_30sn";
+    // URL parametresi (?group=A veya ?group=B) ile grup belirleme
+    const params = new URLSearchParams(window.location.search);
+    const paramGroup = (params.get("group") || "").toUpperCase();
 
+    let group;
+    if (paramGroup === "A") {
+      group = "A_Sureli_30sn";
+    } else if (paramGroup === "B") {
+      group = "B_Suresiz";
+    } else {
+      const lastGroup = localStorage.getItem("etik_oyun_last_group");
+      group = lastGroup === "A_Sureli_30sn" ? "B_Suresiz" : "A_Sureli_30sn";
+      localStorage.setItem("etik_oyun_last_group", group);
+    }
+
+    const isTimed = group === "A_Sureli_30sn";
     const participantId = "P-" + Math.random().toString(36).substring(2, 8).toUpperCase();
 
     let age = "";
@@ -152,7 +162,7 @@
     let currentScene = 0;
     let sceneStartTime = 0;
     let gameStartTime = 0;
-    let regretScore = null;
+    let conscienceScore = null;
     let gameOnlyScore = null;
     let discomfortScore = null;
     let timerInterval = null;
@@ -199,7 +209,7 @@
       document.getElementById("scene-meta").textContent = `Sahne ${currentScene + 1} / ${scenes.length}`;
       document.getElementById("scene-title").textContent = s.title;
       document.getElementById("scene-text").textContent = s.text;
-      modePill.textContent = isTimed ? "30 sn Süreli" : "Süresiz";
+      modePill.textContent = isTimed ? "Grup A • 30 sn Süreli" : "Grup B • Süresiz";
 
       const box = document.getElementById("choices-box");
       box.innerHTML = "";
@@ -268,12 +278,12 @@
       });
     }
 
-    setupLikert("q1-box", val => regretScore = val);
+    setupLikert("q1-box", val => conscienceScore = val);
     setupLikert("q2-box", val => gameOnlyScore = val);
     setupLikert("q3-box", val => discomfortScore = val);
 
     submitBtn.addEventListener("click", async () => {
-      if (!regretScore || !gameOnlyScore || !discomfortScore) {
+      if (!conscienceScore || !gameOnlyScore || !discomfortScore) {
         alert("Lütfen üç soruyu da puanlayın.");
         return;
       }
@@ -293,7 +303,7 @@
         s2_sure: record.s2_sure,
         s3_secim: record.s3_secim,
         s3_sure: record.s3_sure,
-        vicdan_puani: regretScore, // Pişmanlık puanı (mevcut sütun uyumu için)
+        vicdan_puani: conscienceScore,
         sadece_oyun_puani: gameOnlyScore,
         rahatsizlik_puani: discomfortScore,
         sure_modu: isTimed ? "Sureli_30sn" : "Suresiz",
@@ -312,7 +322,7 @@
         document.getElementById("screen-survey").classList.add("hidden");
         document.getElementById("screen-done").classList.remove("hidden");
         document.getElementById("summary-text").textContent =
-          `Katılımcı kodunuz: ${participantId}. Yanıtlarınız anonim olarak kaydedildi.`;
+          `Katılımcı kodunuz: ${participantId} (${isTimed ? "Grup A" : "Grup B"}). Yanıtlarınız anonim olarak kaydedildi.`;
       } catch (err) {
         statusMsg.textContent = "Bağlantı hatası oluştu, lütfen tekrar deneyin.";
         submitBtn.disabled = false;
