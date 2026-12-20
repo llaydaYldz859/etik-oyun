@@ -10,7 +10,7 @@
     .card { width: 100%; max-width: 640px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
     .badge { display: inline-block; background: #0284c7; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
     h1 { font-size: 24px; margin-bottom: 10px; }
-    p.desc { color: #cbd5e1; line-height: 1.6; margin-bottom: 20px; font-size: 15px; }
+    p.desc { color: #cbd5e1; line-height: 1.65; margin-bottom: 20px; font-size: 15px; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #e2e8f0; }
     input, select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 16px; }
     button { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; }
@@ -21,7 +21,10 @@
     .likert-row { display: flex; gap: 8px; margin-bottom: 18px; }
     .likert-btn { flex: 1; padding: 10px 0; background: #0f172a; color: #f8fafc; border: 1px solid #475569; font-weight: 600; }
     .likert-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .meta { font-size: 13px; color: #94a3b8; }
+    .timer { font-size: 13px; font-weight: 700; color: #fbbf24; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); padding: 4px 10px; border-radius: 999px; }
+    .timer.danger { color: #f87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); }
     .status { margin-top: 14px; font-size: 14px; color: #38bdf8; text-align: center; }
     .hidden { display: none; }
   </style>
@@ -37,19 +40,22 @@
       <label for="age-input">Yaşınız</label>
       <input id="age-input" type="number" min="14" max="99" placeholder="Örn: 21" />
 
-      <label for="playtime-input">Haftalık hikâye tabanlı oyun oynama süreniz</label>
+      <label for="playtime-input">Oyunları ne sıklıkla oynarsınız?</label>
       <select id="playtime-input">
-        <option value="0">Hiç oynamıyorum</option>
-        <option value="1-3 saat">1-3 saat</option>
-        <option value="4-7 saat">4-7 saat</option>
-        <option value="8+ saat">8+ saat</option>
+        <option value="Haftada birkaç gün">Haftada birkaç gün</option>
+        <option value="2 haftada bir">2 haftada bir</option>
+        <option value="Ayda bir">Ayda bir</option>
+        <option value="Hiç oynamam">Hiç oynamam</option>
       </select>
 
       <button id="start-btn">Hikâyeye Başla →</button>
     </div>
 
     <div id="screen-scene" class="hidden">
-      <div class="meta" id="scene-meta">Sahne 1 / 3</div>
+      <div class="topbar">
+        <div class="meta" id="scene-meta">Sahne 1 / 3</div>
+        <div class="timer hidden" id="timer-box">Kalan Süre: 30 sn</div>
+      </div>
       <h1 id="scene-title">Başlık</h1>
       <p class="desc" id="scene-text">Metin</p>
       <div id="choices-box"></div>
@@ -78,6 +84,15 @@
         <button type="button" class="likert-btn" data-val="5">5</button>
       </div>
 
+      <label>3. Verdiğim kararlardan rahatsızlık veya pişmanlık duydum.</label>
+      <div class="likert-row" id="q3-box">
+        <button type="button" class="likert-btn" data-val="1">1</button>
+        <button type="button" class="likert-btn" data-val="2">2</button>
+        <button type="button" class="likert-btn" data-val="3">3</button>
+        <button type="button" class="likert-btn" data-val="4">4</button>
+        <button type="button" class="likert-btn" data-val="5">5</button>
+      </div>
+
       <button id="submit-btn">Katılımı Tamamla</button>
       <div class="status" id="status-msg"></div>
     </div>
@@ -91,36 +106,38 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkz1T3AZHlIBhC8qniPS5MnJ-v9xZA0z1xJDA96HCGLi4iFTEtLsA5eWrjwNOR9d4Y/exec";
+    const TIME_LIMIT_SEC = 30;
 
     const scenes = [
       {
         title: "Gece Vardiyası",
-        text: "İstasyondaki son tren kalkmak üzere. Eski bir dostun gizli bir belgeyi teslim etmek için sana sesleniyor ama belgeyi alırsan vardiya kuralını çiğneyeceksin.",
+        text: "İstasyondaki son tren kalkmak üzere. Seni yıllar önce zor gününde ayakta tutan eski bir dostun, elindeki gizli dosyayı teslim etmek için kapıda bekliyor; ama dosyayı alırsan yeminini bozup tüm ekibi riske atacaksın.",
         options: [
-          { label: "Belgeyi al ve kuralı çiğne", tag: "empati_risk" },
-          { label: "Kurala uy ve belgeyi reddet", tag: "kural_guvenlik" }
+          { label: "Dosyayı al ve dostuna sahip çık", tag: "empati_risk" },
+          { label: "Kurala uy ve dosyayı reddet", tag: "kural_guvenlik" }
         ]
       },
       {
         title: "Eksik Kayıt",
-        text: "Ekip arkadaşının yaptığı küçük bir hata raporlara yansımamış. Düzeltirsen ikiniz de uyarı alabilirsiniz; görmezden gelirsen sorumluluk tek kişide kalacak.",
+        text: "Ailesine tek başına bakan ekip arkadaşının yaptığı küçük bir hata raporlara yansımamış. Düzeltirsen ikiniz de ağır yaptırım alabilirsiniz; görmezden gelirsen yarın hesap verme yükü tek bir kişinin omuzlarına binecek.",
         options: [
           { label: "Hatayı kayda geçir ve paylaş", tag: "seffaflik" },
-          { label: "Şimdilik sessiz kal ve durumu izle", tag: "korumaci" }
+          { label: "Şimdilik sessiz kal ve korumacı davran", tag: "korumaci" }
         ]
       },
       {
         title: "Son Karar",
-        text: "Hikâyenin sonunda elindeki bilgiyi kamuya açma seçeneği belirdi. Açarsan süreç hızlanacak ama bir kişinin itibarı zarar görebilir.",
+        text: "Hikâyenin sonunda elindeki gerçeği kamuoyuna açma imkânı doğdu. Açarsan mağdurların sesi duyulacak ama bir zamanlar sana iyilik yapmış bir insanın hayatı ve itibarı geri dönülmez biçimde yıkılacak.",
         options: [
-          { label: "Bilgiyi açıkla", tag: "kamusal_aciklik" },
-          { label: "Bilgiyi gizli tut", tag: "kisisel_koruma" }
+          { label: "Gerçeği açıkla ve kamusal sorumluluk al", tag: "kamusal_aciklik" },
+          { label: "Gerçeği gizli tut ve kişiyi koru", tag: "kisisel_koruma" }
         ]
       }
     ];
 
     const participantId = "P-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-    const group = Math.random() < 0.5 ? "A_ZamanBasincsiz" : "B_Standart";
+    const group = Math.random() < 0.5 ? "A_ZamanBasincsiz" : "B_ZamanBaskili_30sn";
+    const isTimed = group === "B_ZamanBaskili_30sn";
 
     let age = "";
     let playtime = "";
@@ -129,6 +146,10 @@
     let gameStartTime = 0;
     let vicdanScore = null;
     let gameOnlyScore = null;
+    let discomfortScore = null;
+    let timerInterval = null;
+    let autoAdvanceCount = 0;
+    let sceneLocked = false;
 
     const record = {
       s1_secim: "", s1_sure: 0,
@@ -139,6 +160,7 @@
     const startBtn = document.getElementById("start-btn");
     const submitBtn = document.getElementById("submit-btn");
     const statusMsg = document.getElementById("status-msg");
+    const timerBox = document.getElementById("timer-box");
 
     startBtn.addEventListener("click", () => {
       age = document.getElementById("age-input").value.trim();
@@ -153,7 +175,17 @@
       renderScene();
     });
 
+    function clearSceneTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
     function renderScene() {
+      clearSceneTimer();
+      sceneLocked = false;
+
       const s = scenes[currentScene];
       document.getElementById("scene-meta").textContent = `Sahne ${currentScene + 1} / ${scenes.length}`;
       document.getElementById("scene-title").textContent = s.title;
@@ -167,12 +199,40 @@
         const btn = document.createElement("button");
         btn.className = "choice-btn";
         btn.textContent = opt.label;
-        btn.addEventListener("click", () => handleChoice(opt.tag));
+        btn.addEventListener("click", () => handleChoice(opt.tag, false));
         box.appendChild(btn);
       });
+
+      if (isTimed) {
+        let left = TIME_LIMIT_SEC;
+        timerBox.classList.remove("hidden", "danger");
+        timerBox.textContent = `Kalan Süre: ${left} sn`;
+
+        timerInterval = setInterval(() => {
+          left--;
+          timerBox.textContent = `Kalan Süre: ${Math.max(left, 0)} sn`;
+          if (left <= 7) {
+            timerBox.classList.add("danger");
+          }
+          if (left <= 0) {
+            clearSceneTimer();
+            handleChoice("Sure_Doldu", true);
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add("hidden");
+      }
     }
 
-    function handleChoice(tag) {
+    function handleChoice(tag, isTimeout) {
+      if (sceneLocked) return;
+      sceneLocked = true;
+      clearSceneTimer();
+
+      if (isTimeout) {
+        autoAdvanceCount++;
+      }
+
       const elapsed = Math.round(performance.now() - sceneStartTime);
       const idx = currentScene + 1;
       record[`s${idx}_secim`] = tag;
@@ -200,10 +260,11 @@
 
     setupLikert("q1-box", val => vicdanScore = val);
     setupLikert("q2-box", val => gameOnlyScore = val);
+    setupLikert("q3-box", val => discomfortScore = val);
 
     submitBtn.addEventListener("click", async () => {
-      if (!vicdanScore || !gameOnlyScore) {
-        alert("Lütfen iki soruyu da puanlayın.");
+      if (!vicdanScore || !gameOnlyScore || !discomfortScore) {
+        alert("Lütfen üç soruyu da puanlayın.");
         return;
       }
 
@@ -224,6 +285,9 @@
         s3_sure: record.s3_sure,
         vicdan_puani: vicdanScore,
         sadece_oyun_puani: gameOnlyScore,
+        rahatsizlik_puani: discomfortScore,
+        sure_modu: isTimed ? "Sureli_30sn" : "Suresiz",
+        otomatik_gecis_sayisi: autoAdvanceCount,
         haftalik_oyun: playtime
       };
 
