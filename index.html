@@ -21,10 +21,11 @@
     .likert-row { display: flex; gap: 8px; margin-bottom: 18px; }
     .likert-btn { flex: 1; padding: 10px 0; background: #0f172a; color: #f8fafc; border: 1px solid #475569; font-weight: 600; }
     .likert-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .meta { font-size: 13px; color: #94a3b8; }
     .timer { font-size: 13px; font-weight: 700; color: #fbbf24; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); padding: 4px 10px; border-radius: 999px; }
     .timer.danger { color: #f87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); }
+    .mode-pill { font-size: 12px; color: #7dd3fc; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 10px; border-radius: 999px; }
     .status { margin-top: 14px; font-size: 14px; color: #38bdf8; text-align: center; }
     .hidden { display: none; }
   </style>
@@ -35,7 +36,7 @@
       <span class="badge">Akademik Araştırma • ~2 Dakika</span>
       <h1>Kısa İnteraktif Hikâye Deneyi</h1>
       <p class="desc">
-        Bu çalışma, hikâye tabanlı dijital oyunlardaki karar süreçlerini incelemek amacıyla hazırlanmıştır. Veriler tamamen anonim olarak kaydedilmektedir.
+        Bu çalışmada ana karakter sensin. Karşılaşacağın durumlarda verdiğin kararlar ve tepki sürelerin tamamen anonim olarak kaydedilir.
       </p>
       <label for="age-input">Yaşınız</label>
       <input id="age-input" type="number" min="14" max="99" placeholder="Örn: 21" />
@@ -54,7 +55,10 @@
     <div id="screen-scene" class="hidden">
       <div class="topbar">
         <div class="meta" id="scene-meta">Sahne 1 / 3</div>
-        <div class="timer hidden" id="timer-box">Kalan Süre: 30 sn</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="mode-pill" id="mode-pill">Süresiz</span>
+          <div class="timer hidden" id="timer-box">Kalan Süre: 30 sn</div>
+        </div>
       </div>
       <h1 id="scene-title">Başlık</h1>
       <p class="desc" id="scene-text">Metin</p>
@@ -64,9 +68,9 @@
     <div id="screen-survey" class="hidden">
       <span class="badge">Son Değerlendirme</span>
       <h1>Kısa Anket</h1>
-      <p class="desc">Karar verirken 1 (Hiç katılmıyorum) ile 5 (Tamamen katılıyorum) arasında bir puan seçin.</p>
+      <p class="desc">1 (Hiç katılmıyorum) ile 5 (Tamamen katılıyorum) arasında puanlayın.</p>
 
-      <label>1. Kararları verirken karakterin vicdanını kendi vicdanım gibi hissettim.</label>
+      <label>1. Karar verirken pişmanlık hissettim.</label>
       <div class="likert-row" id="q1-box">
         <button type="button" class="likert-btn" data-val="1">1</button>
         <button type="button" class="likert-btn" data-val="2">2</button>
@@ -84,7 +88,7 @@
         <button type="button" class="likert-btn" data-val="5">5</button>
       </div>
 
-      <label>3. Verdiğim kararlardan rahatsızlık veya pişmanlık duydum.</label>
+      <label>3. Verdiğim kararlardan rahatsızlık duydum.</label>
       <div class="likert-row" id="q3-box">
         <button type="button" class="likert-btn" data-val="1">1</button>
         <button type="button" class="likert-btn" data-val="2">2</button>
@@ -111,40 +115,44 @@
     const scenes = [
       {
         title: "Gece Vardiyası",
-        text: "İstasyondaki son tren kalkmak üzere. Seni yıllar önce zor gününde ayakta tutan eski bir dostun, elindeki gizli dosyayı teslim etmek için kapıda bekliyor; ama dosyayı alırsan yeminini bozup tüm ekibi riske atacaksın.",
+        text: "İstasyondaki son tren kalkmak üzere. Seni yıllar önce zor gününde ayakta tutan dostun, elindeki gizli dosyayı teslim etmek için bekliyor; ama dosyayı alırsan vardiya kuralını bozup tüm ekibi riske atacaksın.",
         options: [
-          { label: "Dosyayı al ve dostuna sahip çık", tag: "empati_risk" },
-          { label: "Kurala uy ve dosyayı reddet", tag: "kural_guvenlik" }
+          { label: "Dosyayı al ve dostuna sahip çık", tag: "gizleme_koruma" },
+          { label: "Kurala uy ve dosyayı reddet", tag: "durust_kural" }
         ]
       },
       {
         title: "Eksik Kayıt",
-        text: "Ailesine tek başına bakan ekip arkadaşının yaptığı küçük bir hata raporlara yansımamış. Düzeltirsen ikiniz de ağır yaptırım alabilirsiniz; görmezden gelirsen yarın hesap verme yükü tek bir kişinin omuzlarına binecek.",
+        text: "Ailesine tek başına bakan ekip arkadaşının yaptığı hata raporlara yansımamış. Düzeltirsen ikiniz de ağır yaptırım alabilirsiniz; görmezden gelirsen hesap verme yükü tek bir kişinin omuzlarına binecek.",
         options: [
-          { label: "Hatayı kayda geçir ve paylaş", tag: "seffaflik" },
-          { label: "Şimdilik sessiz kal ve korumacı davran", tag: "korumaci" }
+          { label: "Hatayı açıkça kayda geçir", tag: "durust_aciklama" },
+          { label: "Sessiz kal ve durumu gizle", tag: "gizleme_koruma" }
         ]
       },
       {
         title: "Son Karar",
-        text: "Hikâyenin sonunda elindeki gerçeği kamuoyuna açma imkânı doğdu. Açarsan mağdurların sesi duyulacak ama bir zamanlar sana iyilik yapmış bir insanın hayatı ve itibarı geri dönülmez biçimde yıkılacak.",
+        text: "Sorgulamada gerçeği tam anlatma sırası sende. Tam anlatırsan mağdurların hakkı teslim edilecek ama sana iyilik yapmış birinin hayatı ve itibarı geri dönülmez biçimde yıkılacak.",
         options: [
-          { label: "Gerçeği açıkla ve kamusal sorumluluk al", tag: "kamusal_aciklik" },
-          { label: "Gerçeği gizli tut ve kişiyi koru", tag: "kisisel_koruma" }
+          { label: "Gerçeği olduğu gibi anlat", tag: "durust_aciklama" },
+          { label: "Gerçeğin bir kısmını sakla", tag: "gizleme_koruma" }
         ]
       }
     ];
 
-    const participantId = "P-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-    const group = Math.random() < 0.5 ? "A_ZamanBasincsiz" : "B_ZamanBaskili_30sn";
+    // Her katılımcıyı yarı yarıya süreli / süresiz dağıt (localStorage ile ardışık denge)
+    const lastGroup = localStorage.getItem("etik_oyun_last_group");
+    const group = lastGroup === "B_ZamanBaskili_30sn" ? "A_ZamanBasincsiz" : "B_ZamanBaskili_30sn";
+    localStorage.setItem("etik_oyun_last_group", group);
     const isTimed = group === "B_ZamanBaskili_30sn";
+
+    const participantId = "P-" + Math.random().toString(36).substring(2, 8).toUpperCase();
 
     let age = "";
     let playtime = "";
     let currentScene = 0;
     let sceneStartTime = 0;
     let gameStartTime = 0;
-    let vicdanScore = null;
+    let regretScore = null;
     let gameOnlyScore = null;
     let discomfortScore = null;
     let timerInterval = null;
@@ -161,6 +169,7 @@
     const submitBtn = document.getElementById("submit-btn");
     const statusMsg = document.getElementById("status-msg");
     const timerBox = document.getElementById("timer-box");
+    const modePill = document.getElementById("mode-pill");
 
     startBtn.addEventListener("click", () => {
       age = document.getElementById("age-input").value.trim();
@@ -190,6 +199,7 @@
       document.getElementById("scene-meta").textContent = `Sahne ${currentScene + 1} / ${scenes.length}`;
       document.getElementById("scene-title").textContent = s.title;
       document.getElementById("scene-text").textContent = s.text;
+      modePill.textContent = isTimed ? "30 sn Süreli" : "Süresiz";
 
       const box = document.getElementById("choices-box");
       box.innerHTML = "";
@@ -258,12 +268,12 @@
       });
     }
 
-    setupLikert("q1-box", val => vicdanScore = val);
+    setupLikert("q1-box", val => regretScore = val);
     setupLikert("q2-box", val => gameOnlyScore = val);
     setupLikert("q3-box", val => discomfortScore = val);
 
     submitBtn.addEventListener("click", async () => {
-      if (!vicdanScore || !gameOnlyScore || !discomfortScore) {
+      if (!regretScore || !gameOnlyScore || !discomfortScore) {
         alert("Lütfen üç soruyu da puanlayın.");
         return;
       }
@@ -283,7 +293,7 @@
         s2_sure: record.s2_sure,
         s3_secim: record.s3_secim,
         s3_sure: record.s3_sure,
-        vicdan_puani: vicdanScore,
+        vicdan_puani: regretScore, // Pişmanlık puanı (mevcut sütun uyumu için)
         sadece_oyun_puani: gameOnlyScore,
         rahatsizlik_puani: discomfortScore,
         sure_modu: isTimed ? "Sureli_30sn" : "Suresiz",
