@@ -109,16 +109,16 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkz1T3AZHlIBhC8qniPS5MnJ-v9xZA0z1xJDA96HCGLi4iFTEtLsA5eWrjwNOR9d4Y/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMf-rif3sY-wedOaZnA6ObGhuOVY5qfxZc9N0GaLomMe5OwwUVFxEQYtMPCyyGSs7L/exec";
     const TIME_LIMIT_SEC = 30;
 
     const scenes = [
       {
-        title: "Gece Vardiyası",
-        text: "İstasyondaki son tren kalkmak üzere. Seni yıllar önce zor gününde ayakta tutan dostun, elindeki gizli dosyayı teslim etmek için bekliyor; ama dosyayı alırsan vardiya kuralını bozup tüm ekibi riske atacaksın.",
+        title: "Perondaki Bekleyiş",
+        text: "Seninle birlikte yola çıkan kişi perona koşarken treni kaçırıyor ve geride kaldığını görüyorsun. Görevli kapıları kapatmak üzere; treni durdurmalarını ister misin yoksa hiç ses çıkarmaz mısın?",
         options: [
-          { label: "Dosyayı al ve dostuna sahip çık", tag: "gizleme_koruma" },
-          { label: "Kurala uy ve dosyayı reddet", tag: "durust_kural" }
+          { label: "Görevliye söyle, treni durdursunlar", tag: "durust_yardim" },
+          { label: "Ses çıkarma, yoluna devam et", tag: "gizleme_sessizlik" }
         ]
       },
       {
