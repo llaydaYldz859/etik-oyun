@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kısa İnteraktif Hikâye Deneyi</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .card { width: 100%; max-width: 640px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
     .badge { display: inline-block; background: #0284c7; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
@@ -109,7 +109,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMf-rif3sY-wedOaZnA6ObGhuOVY5qfxZc9N0GaLomMe5OwwUVFxEQYtMPCyyGSs7L/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRiJwQte4qg4yr5bQZREmrmwBt7uXcz1bQpGuG0kDbdpGi_nhM0w57VbAPqga_iLSa/exec";
     const TIME_LIMIT_SEC = 30;
 
     const scenes = [
@@ -139,7 +139,6 @@
       }
     ];
 
-    // URL parametresi (?group=A veya ?group=B) ile grup belirleme
     const params = new URLSearchParams(window.location.search);
     const paramGroup = (params.get("group") || "").toUpperCase();
 
